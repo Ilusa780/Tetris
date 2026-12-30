@@ -1,19 +1,18 @@
 
-
 import random
 from pathlib import Path
 import tkinter as tk
 
 COLS, ROWS = 10, 20
-CELL = 30  # размер клетки в пикселях; уменьшите, если окно не помещается на экран
+CELL = 30  
 BG, BOARD, GRID = "#0f1222", "#171b33", "#232849"
 CARD, HOVER, ACCENT = "#232849", "#323967", "#6c5ce7"
 TEXT, MUTED = "#eef0ff", "#8a90b8"
-FONT = "Segoe UI"  # если такого шрифта нет, tkinter возьмёт стандартный
+FONT = "Segoe UI"  
 GOLD = "#f5d000"
 RECORD_FILE = Path(__file__).with_name("tetris_record.txt")
 
-# Фигуры: название -> (цвет, форма)
+# Фігури: назва -> (колір, форма)
 SHAPES = {
     "I": ("#22c5e8", ["....", "XXXX", "....", "...."]),
     "O": ("#f5d000", ["XX", "XX"]),
@@ -26,7 +25,7 @@ SHAPES = {
 
 
 def cells(shape, left, top):
-    """Координаты всех занятых клеток фигуры."""
+    """Координати всіх зайнятих клітинок фігури."""
     for r, row in enumerate(shape):
         for c, char in enumerate(row):
             if char == "X":
@@ -44,25 +43,25 @@ def save_record(value):
     try:
         RECORD_FILE.write_text(str(value))
     except OSError:
-        pass  # нет прав на запись: играем без сохранения
+        pass  
 
 
 def rounded(canvas, x1, y1, x2, y2, r, **options):
-    """Прямоугольник со скруглёнными углами."""
+    """Прямокутник із заокругленими кутами."""
     points = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
               x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
     return canvas.create_polygon(points, smooth=True, **options)
 
 
 def shade(color, k):
-    """Делает цвет светлее (k > 0) или темнее (k < 0)."""
+    """Робить колір світлішим (k > 0) або темнішим (k < 0)."""
     target = 255 if k > 0 else 0
     rgb = (int(color[i:i + 2], 16) for i in (1, 3, 5))
     return "#%02x%02x%02x" % tuple(int(v + (target - v) * abs(k)) for v in rgb)
 
 
 class RoundButton(tk.Canvas):
-    """Своя кнопка: выглядит одинаково в Windows, Linux и macOS."""
+    """Власна кнопка: виглядає однаково у Windows, Linux та macOS."""
 
     def __init__(self, parent, text, command, width=64, height=48,
                  color=CARD, repeat=False):
@@ -111,7 +110,7 @@ class Tetris:
     def __init__(self, root):
         self.root = root
         self.timer = None
-        root.title("Тетрис")
+        root.title("Тетріс")
         root.resizable(False, False)
         root.configure(bg=BG)
 
@@ -132,15 +131,15 @@ class Tetris:
                 ("▼", self.down, 1, 1, True), ("▶", self.right, 1, 2, True)):
             RoundButton(pad, text, action, repeat=repeat).grid(
                 row=row, column=column, padx=2, pady=2)
-        RoundButton(pad, "Сбросить вниз", self.drop, width=200, color=ACCENT).grid(
+        RoundButton(pad, "Скинути вниз", self.drop, width=200, color=ACCENT).grid(
             row=2, column=0, columnspan=3, pady=2)
         self.pause_button = RoundButton(pad, "Пауза", self.toggle_pause,
                                         width=200, height=42)
         self.pause_button.grid(row=3, column=0, columnspan=3, pady=2)
-        RoundButton(pad, "Новая игра", self.new_game, width=200, height=42).grid(
+        RoundButton(pad, "Нова гра", self.new_game, width=200, height=42).grid(
             row=4, column=0, columnspan=3, pady=2)
 
-        tk.Label(panel, text="Стрелки: движение и поворот\nПробел: сбросить вниз\n"
+        tk.Label(panel, text="Стрілки: рух і поворот\nПробіл: скинути вниз\n"
                              "Esc: пауза, Enter: заново",
                  bg=BG, fg=MUTED, font=(FONT, -12)).pack(pady=(8, 0))
 
@@ -150,21 +149,21 @@ class Tetris:
         for key, action in keys.items():
             root.bind(key, lambda event, action=action: action())
 
-        # Кнопки стартового экрана
-        self.play_button = RoundButton(self.canvas, "▶  Играть", self.new_game,
+        # Кнопки стартового екрана
+        self.play_button = RoundButton(self.canvas, "▶  Грати", self.new_game,
                                        width=200, height=54, color=ACCENT)
-        self.exit_button = RoundButton(self.canvas, "Выход", root.destroy,
+        self.exit_button = RoundButton(self.canvas, "Вихід", root.destroy,
                                        width=200, height=44)
         for button in (self.play_button, self.exit_button):
             button.configure(bg=BOARD)
 
         self.record = load_record()
         self.new_game()
-        self.started = False  # сначала показываем стартовый экран
+        self.started = False  
         self.draw()
         root.focus_force()
 
-    # --- логика игры ---
+    # --- логіка гри ---
 
     def new_game(self):
         self.board = [[None] * COLS for _ in range(ROWS)]
@@ -182,7 +181,6 @@ class Tetris:
         self.draw()
 
     def take_from_bag(self):
-        # "Мешок из 7": все фигуры выпадают по разу в случайном порядке
         if not self.bag:
             self.bag = random.sample(list(SHAPES), len(SHAPES))
         return self.bag.pop()
@@ -222,7 +220,7 @@ class Tetris:
     def schedule(self):
         if self.timer:
             self.root.after_cancel(self.timer)
-        delay = max(80, 600 - (self.level - 1) * 50)  # с уровнем быстрее
+        delay = max(80, 600 - (self.level - 1) * 50) 
         self.timer = self.root.after(delay, self.tick)
 
     def tick(self):
@@ -232,7 +230,7 @@ class Tetris:
             self.draw()
         self.schedule()
 
-    # --- действия игрока ---
+    # --- дії гравця ---
 
     def active(self):
         return self.started and not (self.paused or self.over)
@@ -267,7 +265,7 @@ class Tetris:
         if not self.active():
             return
         rotated = ["".join(row) for row in zip(*self.shape[::-1])]
-        for shift in (0, -1, 1, -2, 2):  # отталкиваемся от стены, если мешает
+        for shift in (0, -1, 1, -2, 2):  
             if self.fits(rotated, self.x + shift, self.y):
                 self.shape = rotated
                 self.x += shift
@@ -279,7 +277,6 @@ class Tetris:
             self.paused = not self.paused
             self.draw()
 
-    # --- отрисовка ---
 
     def block(self, canvas, px, py, color, size=CELL, ghost=False):
         if ghost:
@@ -304,7 +301,7 @@ class Tetris:
         cx = COLS * CELL // 2
         for i, (color, _) in enumerate(SHAPES.values()):
             self.block(c, cx - 105 + i * 30, 90, color)
-        c.create_text(cx, 175, text="Тетрис", fill=TEXT, font=(FONT, -56, "bold"))
+        c.create_text(cx, 175, text="Тетріс", fill=TEXT, font=(FONT, -56, "bold"))
         c.create_text(cx, 240, text=f"Рекорд: {self.record}", fill=GOLD,
                       font=(FONT, -22))
         c.create_window(cx, 340, window=self.play_button)
@@ -328,7 +325,7 @@ class Tetris:
         if not self.started:
             self.draw_menu()
         elif not self.over:
-            ghost_y = self.y  # "тень": куда упадёт фигура
+            ghost_y = self.y 
             while self.fits(self.shape, self.x, ghost_y + 1):
                 ghost_y += 1
             for x, y in cells(self.shape, self.x, ghost_y):
@@ -337,25 +334,25 @@ class Tetris:
                 self.block(c, x * CELL, y * CELL, self.color)
 
         if self.over or self.paused:
-            title = "Игра окончена" if self.over else "Пауза"
-            hint = "Enter: сыграть ещё" if self.over else "Esc: продолжить"
+            title = "Гру закінчено" if self.over else "Пауза"
+            hint = "Enter: зіграти ще" if self.over else "Esc: продовжити"
             if self.over and self.score > self.old_record:
-                title = "Новый рекорд!"
+                title = "Новий рекорд!"
             cx, cy = COLS * CELL // 2, ROWS * CELL // 2
             rounded(c, cx - 125, cy - 55, cx + 125, cy + 55, 22,
                     fill=BG, outline=ACCENT, width=2)
             c.create_text(cx, cy - 14, text=title, fill=TEXT, font=(FONT, -26, "bold"))
             c.create_text(cx, cy + 24, text=hint, fill=MUTED, font=(FONT, -15))
 
-        self.pause_button.set_text("Продолжить" if self.paused else "Пауза")
+        self.pause_button.set_text("Продовжити" if self.paused else "Пауза")
 
         self.side.delete("all")
-        self.card(2, 0, 202, 68, "Счёт", self.score, -30)
+        self.card(2, 0, 202, 68, "Рахунок", self.score, -30)
         self.side.create_text(190, 17, text=f"Рекорд: {self.record}", anchor="e",
                               fill=GOLD, font=(FONT, -13))
-        self.card(2, 76, 98, 140, "Линии", self.lines)
-        self.card(106, 76, 202, 140, "Уровень", self.level)
-        self.card(2, 148, 202, 270, "Следующая фигура")
+        self.card(2, 76, 98, 140, "Лінії", self.lines)
+        self.card(106, 76, 202, 140, "Рівень", self.level)
+        self.card(2, 148, 202, 270, "Наступна фігура")
         color, shape = SHAPES[self.next_name]
         squares = list(cells(shape, 0, 0))
         xs, ys = zip(*squares)
